@@ -22,10 +22,25 @@ cp .env.example .env
 uvicorn app.main:app --reload
 ```
 
-The API will be available at:
+The API will be available at `http://127.0.0.1:8000` (same port with `make up` in Docker).
 
-- `http://127.0.0.1:8000`
-- `http://127.0.0.1:8000/docs`
+## API docs
+
+FastAPI generates the documentation from the code, so it always matches the current routes:
+
+| Route | What it is |
+|---|---|
+| `GET /docs` | Swagger UI: browse and call every endpoint from the browser |
+| `GET /redoc` | ReDoc: read-only reference of the same API |
+| `GET /openapi.json` | OpenAPI schema, e.g. to import into Postman or Insomnia |
+
+To call protected endpoints in `/docs`:
+
+1. Run `POST /auth/login` with an e-mail and password (locally, the seeded admin is `admin@clinic.com` / `Admin123!`).
+2. Copy the `access_token` from the response.
+3. Click **Authorize**, paste the token (without the `Bearer` prefix) and confirm.
+
+The token expires after `ACCESS_TOKEN_EXPIRE_MINUTES` (30 by default); log in again or use `POST /auth/refresh`.
 
 ## Tests
 
@@ -87,6 +102,7 @@ python -c "from app.core.migrations import run_migrations; run_migrations()"
 
 - `GET /` returns basic API information.
 - `GET /health` returns health status.
+- `GET /docs`, `GET /redoc` and `GET /openapi.json` serve the API documentation (see [API docs](#api-docs)).
 - `POST /auth/register` creates a `patient` user account and records a registration email.
 - `POST /auth/login` returns a JWT access token from an `email` and `password` JSON body.
 - `GET /auth/me` returns the authenticated user.
